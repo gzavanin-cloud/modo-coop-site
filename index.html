@@ -170,7 +170,14 @@ Entregue a ficha, a direção visual, o desenho final, as vistas e o modelo, tod
 const t = document.getElementById('sk');
 document.querySelectorAll('.cp').forEach(b => b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(t.textContent); b.textContent = 'Copiado!'; }
-  catch { t.parentElement.open = true; getSelection().selectAllChildren(t); t.scrollIntoView({ block: 'center' }); b.textContent = 'Texto selecionado, é só copiar'; }
+  catch {
+    const x = document.createElement('textarea'); x.value = t.textContent; x.readOnly = true; x.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.append(x);
+    x.focus({ preventScroll: true }); x.select(); x.setSelectionRange(0, x.value.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    x.remove();
+    if (ok) b.textContent = 'Copiado!';
+    else { t.parentElement.open = true; getSelection().selectAllChildren(t); t.scrollIntoView({ block: 'center' }); b.textContent = 'Texto selecionado, é só copiar'; }
+  }
   setTimeout(() => b.textContent = 'Copiar a skill', 2500);
 }));
 }</script></body></html>
